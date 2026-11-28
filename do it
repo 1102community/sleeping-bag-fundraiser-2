@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sleeping Bag Fundraiser</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+  body { background: #f4f6fb; color: #222; padding: 24px; }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { text-align: center; margin-bottom: 24px; }
+  .goal-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 24px; }
+  .goal-card label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .goal-card input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+
+  .image-wrap { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 24px; text-align: center; }
+  .image-container { position: relative; display: inline-block; width: 100%; max-width: 400px; }
+  .image-container img { width: 100%; display: block; border-radius: 12px; }
+  .overlay { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; }
+  .fill-segment { width: 100%; transition: height .6s ease; }
+
+  .product-link { display: inline-block; margin-top: 16px; padding: 12px 24px; background: #20c997; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; }
+  .product-link:hover { background: #12b886; }
+
+  .bar-wrap { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 24px; }
+  .bar-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 600; }
+  .bar { position: relative; height: 32px; background: #eee; border-radius: 10px; overflow: hidden; display: flex; }
+  .segment { height: 100%; transition: width .5s ease; position: relative; }
+  .segment:hover::after {
+    content: attr(data-tip);
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    background: #333; color: #fff; padding: 4px 8px; border-radius: 6px;
+    font-size: 12px; white-space: nowrap; z-index: 10; margin-bottom: 4px;
+  }
+  .legend { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; }
+  .stats { display: flex; justify-content: space-around; margin-top: 16px; text-align: center; }
+  .stat-value { font-size: 24px; font-weight: 700; color: #4f7cff; }
+  .stat-label { font-size: 13px; color: #666; }
+
+  .donate-section { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 24px; }
+  .donate-section h2 { margin-bottom: 16px; text-align: center; }
+  .donate-buttons { display: grid; gap: 12px; }
+  .donate-btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; transition: transform .1s; }
+  .donate-btn:hover { transform: translateY(-1px); }
+  .stripe-btn { background: #635bff; color: #fff; }
+  .stripe-btn:hover { background: #4f46e5; }
+  .paypal-btn { background: #0070ba; color: #fff; }
+  .paypal-btn:hover { background: #005ea6; }
+  .manual-btn { background: #f1f3f5; color: #333; border: 1px solid #ddd; }
+  .manual-btn:hover { background: #e9ecef; }
+
+  .checkout-form { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 24px; }
+  .checkout-form h2 { margin-bottom: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .checkout-form label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 14px; }
+  .checkout-form input, .checkout-form textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+  .checkout-form textarea { resize: vertical; min-height: 60px; }
+  .submit-btn { width: 100%; padding: 14px; background: #635bff; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .submit-btn:hover { background: #4f46e5; }
+  .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  .share-wrap { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .share-wrap h2 { margin-bottom: 12px; }
+  .share-row { display: flex; gap: 8px; }
+  .share-row input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
+  .share-row button { width: auto; margin-top: 0; padding: 10px 16px; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 12px 24px; border-radius: 8px; font-weight: 600; z-index: 1000; opacity: 0; transition: opacity .3s; }
+  .toast.show { opacity: 1; }
+  .toast.success { background: #51cf66; }
+  .toast.error { background: #ff6b6b; }
+
+  .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎁 Sleeping Bag Fundraiser</h1>
+
+  <div class="goal-card">
+    <label for="goalInput">Fundraising Goal ($)</label>
+    <input type="number" id="goalInput" value="500" min="1">
+  </div>
+
+  <div class="image-wrap">
+    <div class="image-container">
+      <img id="bagImage" alt="Sleeping Bag" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'%3E%3Cdefs%3E%3ClinearGradient id='bagGrad' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%234f7cff;stop-opacity:1'/%3E%3Cstop offset='100%25' style='stop-color:%233a66e0;stop-opacity:1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='50' y='20' width='200' height='360' rx='100' fill='%23e0e0e0'/%3E%3Crect x='70' y='40' width='160' height='320' rx='80' fill='%23f5f5f5'/%3E%3Crect x='90' y='60' width='120' height='280' rx='60' fill='%23fff'/%3E%3Cellipse cx='150' cy='80' rx='50' ry='30' fill='%23ddd'/%3E%3Cline x1='100' y1='140' x2='200' y2='140' stroke='%23ccc' stroke-width='2'/%3E%3Cline x1='100' y1='180' x2='200' y2='180' stroke='%23ccc' stroke-width='2'/%3E%3Cline x1='100' y1='220' x2='200' y2='220' stroke='%23ccc' stroke-width='2'/%3E%3Cline x1='100' y1='260' x2='200' y2='260' stroke='%23ccc' stroke-width='2'/%3E%3Cline x1='100' y1='300' x2='200' y2='300' stroke='%23ccc' stroke-width='2'/%3E%3Ctext x='150' y='390' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%23999'%3ESleeping Bag%3C/text%3E%3C/svg%3E">
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <p style="margin-top:12px;color:#666;font-size:14px;">The sleeping bag fills with color as donations come in!</p>
+    <a href="https://www.rei.com/product/sleeping-bag" target="_blank" class="product-link">🛒 View Sleeping Bag Product</a>
+  </div>
+
+  <div class="bar-wrap">
+    <div class="bar-label">
+      <span id="totalText">Raised: $0</span>
+      <span id="pctText">0%</span>
+    </div>
+    <div class="bar" id="bar"></div>
+    <div class="stats">
+      <div><div class="stat-value" id="donorCount">0</div><div class="stat-label">Donors</div></div>
+      <div><div class="stat-value" id="avgDonation">$0</div><div class="stat-label">Average</div></div>
+      <div><div class="stat-value" id="largestDonation">$0</div><div class="stat-label">Largest</div></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="checkout-form">
+    <h2>💳 Secure Donation via Stripe</h2>
+    <div class="form-row">
+      <div>
+        <label for="nameInput">Your Name</label>
+        <input type="text" id="nameInput" placeholder="Jane Doe">
+      </div>
+      <div>
+        <label for="amountInput">Amount ($)</label>
+        <input type="number" id="amountInput" min="1" step="0.01" placeholder="25" required>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label for="messageInput">Message (optional)</label>
+      <textarea id="messageInput" placeholder="Leave a supportive message..."></textarea>
+    </div>
+    <button type="button" class="submit-btn" id="checkoutBtn" onclick="startCheckout()">
+      <span id="btnText">Donate with Stripe</span>
+    </button>
+  </div>
+
+  <div class="donate-section">
+    <h2>Other Ways to Give</h2>
+    <div class="donate-buttons">
+      <a href="https://www.paypal.com/donate/?business=YOUR_PAYPAL_EMAIL" target="_blank" class="donate-btn paypal-btn">
+        🅿️ Donate with PayPal
+      </a>
+    </div>
+  </div>
+
+  <div class="share-wrap">
+    <h2>Share This Page</h2>
+    <div class="share-row">
+      <input type="text" id="shareLink" readonly>
+      <button type="button" id="copyBtn">Copy</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const colors = ['#4f7cff','#ff6b6b','#51cf66','#ffd43b','#cc5de8','#ff922b','#20c997','#f06595','#339af0','#845ef7'];
+  let donations = [];
+  let goal = 500;
+
+  const goalInput = document.getElementById('goalInput');
+  const bar = document.getElementById('bar');
+  const legend = document.getElementById('legend');
+  const overlay = document.getElementById('overlay');
+  const shareLink = document.getElementById('shareLink');
+  const copyBtn = document.getElementById('copyBtn');
+  const toast = document.getElementById('toast');
+
+  // Load donations from server
+  async function loadDonations() {
+    try {
+      const res = await fetch('/api/donations');
+      const data = await res.json();
+      donations = data.donations || [];
+      goal = data.goal || 500;
+      goalInput.value = goal;
+      render();
+    } catch (err) {
+      console.error('Failed to load donations:', err);
+      showToast('Failed to load donations', 'error');
+    }
+  }
+
+  function render() {
+    const total = donations.reduce((s, d) => s + d.amount, 0);
+    const pct = Math.min(100, (total / goal) * 100);
+
+    document.getElementById('totalText').textContent = `Raised: $${total.toFixed(2)}`;
+    document.getElementById('pctText').textContent = `${pct.toFixed(1)}% of $${goal.toFixed(2)}`;
+    document.getElementById('donorCount').textContent = donations.length;
+    document.getElementById('avgDonation').textContent = donations.length ? `$${(total / donations.length).toFixed(2)}` : '$0';
+    document.getElementById('largestDonation').textContent = donations.length ? `$${Math.max(...donations.map(d => d.amount)).toFixed(2)}` : '$0';
+
+    // Progress bar
+    bar.innerHTML = '';
+    legend.innerHTML = '';
+
+    donations.forEach((d, i) => {
+      const widthPct = Math.min(100, (d.amount / goal) * 100);
+      const seg = document.createElement('div');
+      seg.className = 'segment';
+      seg.style.width = widthPct + '%';
+      seg.style.background = colors[i % colors.length];
+      seg.setAttribute('data-tip', `${d.name}: $${d.amount.toFixed(2)} (${((d.amount/goal)*100).toFixed(1)}%)`);
+      bar.appendChild(seg);
+
+      const item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML = `<span class="dot" style="background:${colors[i % colors.length]}"></span>${d.name} — $${d.amount.toFixed(2)}`;
+      legend.appendChild(item);
+    });
+
+    // Image fill overlay
+    overlay.innerHTML = '';
+    let cumulative = 0;
+    donations.forEach((d, i) => {
+      const heightPct = Math.min(100, (d.amount / goal) * 100);
+      const seg = document.createElement('div');
+      seg.className = 'fill-segment';
+      seg.style.height = heightPct + '%';
+      seg.style.bottom = cumulative + '%';
+      seg.style.background = colors[i % colors.length];
+      seg.style.position = 'absolute';
+      seg.style.left = '0';
+      seg.style.width = '100%';
+      seg.style.opacity = '0.85';
+      overlay.appendChild(seg);
+      cumulative += heightPct;
+    });
+
+    updateShareLink();
+  }
+
+  async function startCheckout() {
+    const name = document.getElementById('nameInput').value.trim();
+    const amount = parseFloat(document.getElementById('amountInput').value);
+    const message = document.getElementById('messageInput').value.trim();
+
+    if (!amount || amount < 1) {
+      showToast('Please enter a valid amount', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('checkoutBtn');
+    const btnText = document.getElementById('btnText');
+    btn.disabled = true;
+    btnText.innerHTML = '<span class="loading"></span>Processing...';
+
+    try {
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount, name, message }),
+      });
+
+      const data = await res.json();
+
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error(data.error || 'Failed to create checkout session');
+      }
+    } catch (err) {
+      console.error('Checkout error:', err);
+      showToast(err.message || 'Payment failed. Please try again.', 'error');
+      btn.disabled = false;
+      btnText.textContent = 'Donate with Stripe';
+    }
+  }
+
+  // Handle success/cancel return from Stripe
+  function checkURLParams() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('success')) {
+      showToast('Thank you for your donation! 🎉', 'success');
+      loadDonations();
+      // Clean URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (params.get('canceled')) {
+      showToast('Payment canceled', 'error');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }
+
+  function updateShareLink() {
+    shareLink.value = window.location.href;
+  }
+
+  function showToast(message, type = '') {
+    toast.textContent = message;
+    toast.className = 'toast show ' + type;
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  goalInput.addEventListener('change', async () => {
+    const newGoal = parseFloat(goalInput.value);
+    if (newGoal > 0) {
+      try {
+        await fetch('/api/goal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ goal: newGoal }),
+        });
+        goal = newGoal;
+        render();
+      } catch (err) {
+        console.error('Failed to update goal:', err);
+      }
+    }
+  });
+
+  copyBtn.addEventListener('click', () => {
+    shareLink.select();
+    document.execCommand('copy');
+    showToast('Link copied!', 'success');
+  });
+
+  // Initialize
+  loadDonations();
+  checkURLParams();
+</script>
+</body>
+</html>
